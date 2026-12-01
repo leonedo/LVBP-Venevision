@@ -255,6 +255,16 @@ preparada (`OF_PUB_*`), siempre, como el parcial sin publicidad: un export nuevo
 CasparCG 2.5.1 (2026-11-20): la pausa, el UPDATE al aire con otra imagen y el `CG STOP`, que suelta
 el layer. El controlador todavía no la manda: sale Empire Keeway.
 
+Dura 5 s al aire (el cliente, Leon, 2026-12-01): termina de aparecer a los 2 s y a los 7 s del `play`
+se apaga sola con la misma disolvencia (0,5 s), y el gráfico sigue al aire hasta el `stop`. Va por
+**CSS** en el `index.html` (`body.publicidad5s .publicidad image`, por reloj desde el `play`, como el
+zoom del duelo), porque la timeline queda pausada: en el `<image>`, no en la capa, así la opacidad de
+la salida se multiplica por 0 y la salida no la trae de vuelta. Si el `stop` llega antes, sale con el
+gráfico, como antes; otro `play` la vuelve a empezar. Los tiempos salen de `OF_PUB_ENTRA`. En
+CasparCG 2.5.1 (2026-12-01): EK se ve entera de los 2,07 s a los 7,24 s y suelta el layer a los
+3,3 s del `CG STOP` (en los archivos del proyecto, `publicidad-5s-vv/`). En las capturas cuadro por
+cuadro (`shot.mjs`) no se ve: va por reloj.
+
 Textos: nombre y apellido, como en el diseño y en Meridiano (`ALÍ CASTILLO`). Al tamaño del diseño
 entran unas 21 letras en las filas (`ALEXANDER MONASTERIOS` entra) y 19 en el mánager; más largos
 encogen dentro de su barra, igual en todas las filas. El título llega diciendo DEFENSIVA (copiado de
@@ -387,6 +397,16 @@ aparece del 51 al 59. La pausa, en el 59 (2 s), y la salida, la entrada al revé
 de ese export, del mismo día, la imagen entraba sobre el recuadro gris de la secuencia vieja, con su
 cortina (pausa a los 2,2 s; comparación en los archivos del proyecto, `pepsi-parcial-vv/` y
 `parcial-export-nuevo-vv/`). El controlador todavía no manda `publicidad`: sale Pepsi.
+
+Dura 5 s al aire (el cliente, Leon, 2026-12-01): Pepsi termina de entrar a los 1,77 s y a los 6,77 s
+del `play` sale sola como en la salida del gráfico (la raya derecha se cierra, Pepsi se desliza a la
+izquierda por adentro de su cuadro y se cierra la raya izquierda: 1,1 s); la pizarra sigue al aire
+hasta el `stop`, con el lugar del cuadro vacío (se ve el video). Va por **CSS** en el `index.html`, por
+reloj desde el `play`, como en la ofensiva: en el `<image>` (los 328 px de su entrada) y en el trazado
+de las rayas (`#rayapub3`, `#rayapub4`: el `ln` lo pone `prep.js`, que falla si la entrada de Pepsi
+cambia, `PAR_PUB_DESLIZA`). Las transformaciones de las capas, las de la salida, se suman: con Pepsi
+afuera, la salida no la trae de vuelta. Si el `stop` llega antes, sale con el gráfico. En CasparCG 2.5.1
+(2026-12-01): Pepsi entera unos 5,1 s y el layer se suelta a los 2,1 s del `CG STOP`.
 
 Key: los recuadros de la pizarra se tocan borde con borde, y dos bordes suavizados que caen en el
 mismo píxel no suman 100 %: en el key de CasparCG quedaban columnas de 1 px al 86–94 % (entre el

@@ -837,7 +837,9 @@ if (hay('OFENSIVA')) {
 // (OF_PUB_ENTRA) cuando el panel ya está quieto, mientras bajan las filas; como la salida es la
 // entrada al revés, se apaga por disolvencia antes de que salga el panel. Por defecto, el insert de
 // Empire Keeway (621 × 390); otra imagen entra entera, de cualquier proporción (meet), y "" o una
-// ruta que no carga dejan el rectángulo vacío (se ve el panel).
+// ruta que no carga dejan el rectángulo vacío (se ve el panel). Dura 5 s al aire (el cliente, Leon,
+// 2026-12-01): se apaga sola por CSS en el index.html, 5 s después del final de la disolvencia
+// (OF_PUB_ENTRA[1]: si cambia, mover también el CSS).
 const OF_PUB_IMAGEN = { w: 621, h: 390, p: '62f485b1b6a7.png' };
 const OF_PUB_CAJA = [1220, 80, 240];    // x, y y ancho en px de pantalla (el alto, el de la imagen: 151)
 const OF_PUB_ENTRA = [45, 60];          // la disolvencia (el panel queda quieto en el 40)
@@ -1370,6 +1372,26 @@ if (hay('FINAL DE INNING')) {
     ];
     d.fonts.list[0].fPath = 'font/LTEnergyVFVF.ttf';
     allCaps(d);
+    save(path.join(REPO, 'parcial/data.json'), d);
+}
+
+// ---------------------------------------------------------------- parcial: la publicidad, 5 s
+// El cliente pide que la publicidad dure 5 s al aire (Leon, 2026-12-01). La salida sola de Pepsi va
+// por CSS en el index.html (por reloj, desde el play, como el zoom del duelo): la timeline queda
+// pausada y la salida del gráfico sigue siendo la entrada al revés, que con Pepsi ya afuera no la
+// trae de vuelta. El CSS mueve la imagen los mismos px que su entrada (PAR_PUB_DESLIZA) y cierra las
+// dos rayas por su id: acá se les pone el `ln`. Corre siempre sobre el parcial preparado; si la
+// entrada de Pepsi cambia, falla: mover los números del CSS del parcial.
+const PAR_PUB_DESLIZA = [34, 53, 1051.396, 1379.396]; // de, hasta, x de, x hasta
+const PAR_PUB_RAYAS = { 'MARCO DE PUBLICIDAD 3': 'rayapub3', 'MARCO DE PUBLICIDAD 4': 'rayapub4' };
+if (fs.existsSync(path.join(REPO, 'parcial/data.json'))) {
+    const d = load(path.join(REPO, 'parcial/data.json'));
+    const k = layer(d, '.publicidad').ks.p.k;
+    const [de, hasta, x0, x1] = PAR_PUB_DESLIZA;
+    if (Math.abs(k[0].t - de) > 0.01 || Math.abs(k[1].t - hasta) > 0.01 || k[0].s[0] !== x0 || k[1].s[0] !== x1) {
+        throw new Error('parcial: la entrada de la publicidad cambió: mover PAR_PUB_DESLIZA y el CSS del index.html');
+    }
+    for (const [nm, ln] of Object.entries(PAR_PUB_RAYAS)) layer(d, nm).ln = ln;
     save(path.join(REPO, 'parcial/data.json'), d);
 }
 
