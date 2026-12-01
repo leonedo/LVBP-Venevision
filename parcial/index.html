@@ -12,6 +12,37 @@
             position: fixed;
         }
 
+        /* La publicidad dura 5 s al aire (el cliente, 2026-12-01). Pepsi termina de entrar en el
+           frame 53 (1,77 s) y a los 6,77 s sale sola, como en la salida del gráfico: la raya de la
+           derecha se cierra, Pepsi se desliza a la izquierda, por adentro de su cuadro (los 328 px
+           de su entrada, con la curva de su salida), y se cierra la raya de la izquierda (1,1 s).
+           Va por CSS, por reloj desde el play, porque la timeline queda pausada; en el <image> y en
+           el trazado de las rayas, no en las capas, que tienen sus propios transforms (los de la
+           entrada y la salida, que se suman): con Pepsi ya afuera, la salida del gráfico no la trae
+           de vuelta. Si llega el stop antes, sale con el gráfico, como siempre. El `ln` de las rayas
+           y los 328 px los controla herramientas/prep.js (PAR_PUB_DESLIZA). */
+        #rayapub3 path, #rayapub4 path {
+            transform-box: fill-box;
+            transform-origin: 50% 50%;
+        }
+        body.publicidad5s #rayapub4 path {
+            animation: rayacierra 0.25s cubic-bezier(0.333, 0, 0.667, 1) 6.768s forwards;
+        }
+        body.publicidad5s .publicidad image {
+            animation: pepsisale 0.634s cubic-bezier(1, 0, 0.667, 1) 6.959s forwards;
+        }
+        body.publicidad5s #rayapub3 path {
+            animation: rayacierra 0.25s cubic-bezier(0.333, 0, 0.667, 1) 7.602s forwards;
+        }
+        @keyframes rayacierra {
+            from { transform: scaleY(1); }
+            to { transform: scaleY(0); }
+        }
+        @keyframes pepsisale {
+            from { transform: translateX(0); }
+            to { transform: translateX(-328px); }
+        }
+
         body {
             overflow: hidden;
             margin: 0;
@@ -41,6 +72,18 @@
     <script src="../webcg-framework.umd.js"></script>
     <script src="../lottie.js"></script>
     <script src="../index.js"></script>
+    <script>
+        // La publicidad dura 5 s al aire (ver el CSS de arriba): la animación arranca con el play,
+        // cuando el gráfico terminó de cargar, en el mismo momento en que index.js arranca la
+        // timeline. Otro play la vuelve a empezar (la publicidad vuelve a entrar con el gráfico).
+        webcg.on('play', function () {
+            alCargar('publicidad5s', function () {
+                document.body.classList.remove('publicidad5s');
+                void document.body.offsetWidth;
+                document.body.classList.add('publicidad5s');
+            });
+        });
+    </script>
     <script>
         // Panel de devtools: con Live Server (puerto 5500) o con ?debug=true en cualquier puerto
         if (location.port === "5500" || /[?&]debug=true\b/.test(location.search)) {

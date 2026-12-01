@@ -24,6 +24,21 @@
             opacity: 0.49;
         }
 
+        /* La publicidad dura 5 s al aire (el cliente, 2026-12-01): termina de aparecer en el frame 60
+           (2 s) y a los 7 s se apaga sola, con la misma disolvencia de su entrada (0,5 s). Va por
+           CSS, por reloj desde el play, porque la timeline queda pausada; en el <image>, no en la
+           capa, que tiene su propia opacidad (la de la entrada y la salida, que se multiplican):
+           con la publicidad ya apagada, la salida del gráfico no la trae de vuelta. Si llega el
+           stop antes, sale con el gráfico, como siempre. Los tiempos salen de OF_PUB_ENTRA en
+           herramientas/prep.js. */
+        body.publicidad5s .publicidad image {
+            animation: publicidadsale 0.5s cubic-bezier(0.333, 0, 0.667, 1) 7.002s forwards;
+        }
+        @keyframes publicidadsale {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
         body {
             overflow: hidden;
             margin: 0;
@@ -53,6 +68,18 @@
     <script src="../webcg-framework.umd.js"></script>
     <script src="../lottie.js"></script>
     <script src="../index.js"></script>
+    <script>
+        // La publicidad dura 5 s al aire (ver el CSS de arriba): la animación arranca con el play,
+        // cuando el gráfico terminó de cargar, en el mismo momento en que index.js arranca la
+        // timeline. Otro play la vuelve a empezar (la publicidad vuelve a entrar con el gráfico).
+        webcg.on('play', function () {
+            alCargar('publicidad5s', function () {
+                document.body.classList.remove('publicidad5s');
+                void document.body.offsetWidth;
+                document.body.classList.add('publicidad5s');
+            });
+        });
+    </script>
     <script>
         // Panel de devtools: con Live Server (puerto 5500) o con ?debug=true en cualquier puerto
         if (location.port === "5500" || /[?&]debug=true\b/.test(location.search)) {
